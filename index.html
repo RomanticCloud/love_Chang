@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no"
+  />
+  <title>送给畅畅</title>
+  <style>
+    :root {
+      --bg1: #fff4f8;
+      --bg2: #ffe8f0;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --stage-size: min(66vw, 280px);
+      --pig-size: min(24vw, 112px);
+      --heart-size: min(26vw, 124px);
+      --name-size: min(8.6vw, 40px);
+      --walk-shift-x: min(12vw, 48px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue",
+        Helvetica, Arial, "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at top, var(--bg1), var(--bg2));
+    }
+
+    body {
+      position: relative;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(16px, var(--safe-top))
+        16px
+        max(20px, var(--safe-bottom));
+      isolation: isolate;
+    }
+
+    .bg-glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      pointer-events: none;
+      opacity: 0.55;
+      z-index: 0;
+    }
+
+    .glow-1 {
+      width: min(60vw, 260px);
+      height: min(60vw, 260px);
+      left: -30px;
+      top: 8%;
+      background: rgba(255, 150, 190, 0.38);
+      animation: glowMove1 7s ease-in-out infinite alternate;
+    }
+
+    .glow-2 {
+      width: min(68vw, 300px);
+      height: min(68vw, 300px);
+      right: -40px;
+      bottom: 6%;
+      background: rgba(255, 210, 230, 0.52);
+      animation: glowMove2 8s ease-in-out infinite alternate;
+    }
+
+    .center {
+      position: relative;
+      z-index: 3;
+      width: min(100%, 420px);
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(14px, 3vh, 24px);
+      padding: 4vh 0;
+    }
+
+    .stage {
+      position: relative;
+      width: var(--stage-size);
+      height: var(--stage-size);
+      overflow: visible;
+      flex: 0 0 auto;
+    }
+
+    .pig,
+    .heart {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      user-select: none;
+      will-change: transform, opacity, filter;
+      line-height: 1;
+    }
+
+    .pig {
+      font-size: var(--pig-size);
+      opacity: 1;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 10px 24px rgba(255, 105, 135, 0.18));
+    }
+
+    .heart {
+      font-size: var(--heart-size);
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.2) rotate(-10deg);
+      filter: drop-shadow(0 12px 28px rgba(255, 70, 120, 0.18));
+    }
+
+    .name {
+      margin-top: 0;
+      padding: 10px 22px;
+      max-width: min(86vw, 340px);
+      text-align: center;
+      font-size: var(--name-size);
+      font-weight: 800;
+      letter-spacing: 4px;
+      color: #fff;
+      opacity: 0;
+      transform: translateY(18px) scale(0.92);
+      user-select: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.22), rgba(255,255,255,0.08));
+      border: 1px solid rgba(255,255,255,0.35);
+      box-shadow:
+        0 8px 30px rgba(255, 80, 140, 0.22),
+        inset 0 1px 0 rgba(255,255,255,0.45);
+      backdrop-filter: blur(10px);
+      text-shadow:
+        0 0 8px rgba(255,255,255,0.95),
+        0 0 18px rgba(255,130,180,0.85),
+        0 0 34px rgba(255,80,140,0.65);
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+
+    body.show-name .name {
+      animation: nameIn 1s ease forwards;
+    }
+
+    .floating-heart {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      font-size: clamp(18px, 5vw, 24px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 2;
+      will-change: transform, opacity;
+      user-select: none;
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.92);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+      box-shadow: 0 0 16px rgba(255,255,255,0.85);
+    }
+
+    .firework,
+    .firework-heart {
+      position: absolute;
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .firework {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,120,170,0.95) 45%, rgba(255,120,170,0) 100%);
+      box-shadow: 0 0 14px rgba(255,255,255,0.9);
+    }
+
+    .firework-heart {
+      font-size: 16px;
+      line-height: 1;
+      text-shadow: 0 0 12px rgba(255,255,255,0.8);
+    }
+
+    @keyframes glowMove1 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(30px, -20px, 0) scale(1.15); }
+    }
+
+    @keyframes glowMove2 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-35px, 20px, 0) scale(1.12); }
+    }
+
+    @keyframes pigWalkTwoSteps {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) translateX(0) scale(1) rotate(0deg);
+      }
+      12% {
+        transform: translate(-50%, -50%) translateX(calc(var(--walk-shift-x) * 0.25)) translateY(-4px) rotate(6deg);
+      }
+      24% {
+        transform: translate(-50%, -50%) translateX(calc(var(--walk-shift-x) * 0.5)) translateY(0) rotate(0deg);
+      }
+      36% {
+        transform: translate(-50%, -50%) translateX(calc(var(--walk-shift-x) * 0.75)) translateY(-4px) rotate(6deg);
+      }
+      48% {
+        transform: translate(-50%, -50%) translateX(var(--walk-shift-x)) translateY(0) rotate(0deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) translateX(var(--walk-shift-x)) translateY(0) scale(1) rotate(0deg);
+      }
+    }
+
+    @keyframes pigToHeart {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) translateX(var(--walk-shift-x)) scale(1) rotate(0deg);
+        filter: blur(0px) drop-shadow(0 10px 24px rgba(255, 105, 135, 0.18));
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) translateX(var(--walk-shift-x)) scale(1.9) rotate(220deg);
+        filter: blur(4px) drop-shadow(0 8px 18px rgba(255, 105, 135, 0.08));
+      }
+    }
+
+    @keyframes heartAppear {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) translateX(var(--walk-shift-x)) scale(0.2) rotate(-10deg);
+      }
+      55% {
+        opacity: 1;
+        transform: translate(-50%, -50%) translateX(var(--walk-shift-x)) scale(1.22) rotate(4deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) translateX(0) scale(1.12) rotate(0deg);
+      }
+    }
+
+    @keyframes heartBeatLoop {
+      0%, 100% {
+        transform: translate(-50%, -50%) translateX(0) scale(1.12);
+      }
+      50% {
+        transform: translate(-50%, -50%) translateX(0) scale(1.22);
+      }
+    }
+
+    @keyframes nameIn {
+      0% {
+        opacity: 0;
+        transform: translateY(24px) scale(0.88);
+        filter: blur(8px);
+      }
+      60% {
+        opacity: 1;
+        transform: translateY(-4px) scale(1.04);
+        filter: blur(0);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes riseFade {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.7);
+      }
+      15% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) translate3d(var(--x), var(--y), 0) scale(var(--s));
+      }
+    }
+
+    @keyframes sparkleBurst {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0) scale(0.2);
+      }
+      20% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--sx), var(--sy), 0) scale(1.2);
+      }
+    }
+
+    @keyframes fireworkBurst {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0) scale(0.2);
+      }
+      12% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--fx), var(--fy), 0) scale(var(--fs));
+      }
+    }
+
+    @keyframes fireworkPop {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.2);
+      }
+      20% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.15);
+      }
+    }
+
+    body.walking .pig {
+      animation: pigWalkTwoSteps 1.6s ease-in-out forwards;
+    }
+
+    body.transforming .pig {
+      animation: pigToHeart 0.9s ease forwards;
+    }
+
+    body.transforming .heart {
+      animation: heartAppear 1.05s ease forwards;
+    }
+
+    body.heart-beat .heart {
+      opacity: 1;
+      animation: heartBeatLoop 1s ease-in-out infinite;
+    }
+
+    @media (max-width: 390px) {
+      :root {
+        --stage-size: min(68vw, 250px);
+        --pig-size: min(23vw, 100px);
+        --heart-size: min(25vw, 112px);
+        --name-size: min(8.4vw, 34px);
+        --walk-shift-x: min(11vw, 40px);
+      }
+
+      .name {
+        letter-spacing: 2px;
+        padding: 9px 18px;
+      }
+    }
+
+    @media (max-height: 680px) {
+      :root {
+        --stage-size: min(52vh, 240px);
+        --pig-size: min(20vh, 96px);
+        --heart-size: min(22vh, 108px);
+        --name-size: min(7.4vw, 32px);
+        --walk-shift-x: min(10vw, 38px);
+      }
+
+      .center {
+        gap: 14px;
+        padding: 2vh 0;
+      }
+
+      .name {
+        padding: 8px 18px;
+        letter-spacing: 2px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
+
+    <div class="center">
+      <div class="stage" id="stage" aria-label="动画区域">
+        <div class="pig" id="pig">🐷</div>
+        <div class="heart" id="heart">❤️</div>
+      </div>
+      <div class="name" id="name">爱你畅畅</div>
+    </div>
+  </div>
+
+  <script>
+    const body = document.body;
+    const app = document.getElementById("app");
+    const stage = document.getElementById("stage");
+
+    let effectTimers = [];
+
+    function pushTimer(timer) {
+      effectTimers.push(timer);
+    }
+
+    function clearEffects() {
+      document.querySelectorAll(".floating-heart, .sparkle, .firework, .firework-heart").forEach(el => el.remove());
+      effectTimers.forEach(t => clearTimeout(t));
+      effectTimers = [];
+    }
+
+    function createFloatingHeart() {
+      const el = document.createElement("div");
+      el.className = "floating-heart";
+      el.textContent = Math.random() > 0.5 ? "💖" : "💕";
+
+      const x = `${(Math.random() * 220 - 110).toFixed(0)}px`;
+      const y = `${(-120 - Math.random() * 110).toFixed(0)}px`;
+      const s = (0.8 + Math.random() * 1.1).toFixed(2);
+
+      el.style.setProperty("--x", x);
+      el.style.setProperty("--y", y);
+      el.style.setProperty("--s", s);
+      el.style.left = `calc(50% + ${(Math.random() * 56 - 28).toFixed(0)}px)`;
+      el.style.top = `calc(52% + ${(Math.random() * 28 - 14).toFixed(0)}px)`;
+      el.style.animation = `riseFade ${1.8 + Math.random() * 1.2}s ease-out forwards`;
+
+      app.appendChild(el);
+      pushTimer(setTimeout(() => el.remove(), 3200));
+    }
+
+    function createSparkle(cx, cy) {
+      const el = document.createElement("div");
+      el.className = "sparkle";
+      el.style.left = `${cx}px`;
+      el.style.top = `${cy}px`;
+
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 40 + Math.random() * 60;
+      const sx = `${Math.cos(angle) * dist}px`;
+      const sy = `${Math.sin(angle) * dist}px`;
+
+      el.style.setProperty("--sx", sx);
+      el.style.setProperty("--sy", sy);
+      el.style.animation = `sparkleBurst ${700 + Math.random() * 400}ms ease-out forwards`;
+
+      app.appendChild(el);
+      pushTimer(setTimeout(() => el.remove(), 1300));
+    }
+
+    function burstSparkles() {
+      const rect = stage.getBoundingClientRect();
+      const shiftX = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--walk-shift-x')) || 48;
+      const cx = rect.left + rect.width / 2 + shiftX * 0.75;
+      const cy = rect.top + rect.height / 2;
+
+      for (let i = 0; i < 18; i++) {
+        createSparkle(cx, cy);
+      }
+    }
+
+    function createFireworkParticle(x, y, useHeart = false) {
+      const el = document.createElement("div");
+      el.className = useHeart ? "firework-heart" : "firework";
+
+      if (useHeart) {
+        el.textContent = Math.random() > 0.5 ? "💖" : "💕";
+      }
+
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 45 + Math.random() * 90;
+      const fx = `${Math.cos(angle) * dist}px`;
+      const fy = `${Math.sin(angle) * dist}px`;
+      const fs = (0.8 + Math.random() * 1.2).toFixed(2);
+
+      el.style.setProperty("--fx", fx);
+      el.style.setProperty("--fy", fy);
+      el.style.setProperty("--fs", fs);
+      el.style.animation = `fireworkBurst ${900 + Math.random() * 500}ms ease-out forwards`;
+
+      app.appendChild(el);
+      pushTimer(setTimeout(() => el.remove(), 1700));
+    }
+
+    function explodeFirework(x, y) {
+      const center = document.createElement("div");
+      center.className = "sparkle";
+      center.style.left = `${x}px`;
+      center.style.top = `${y}px`;
+      center.style.animation = `fireworkPop 500ms ease-out forwards`;
+      app.appendChild(center);
+      pushTimer(setTimeout(() => center.remove(), 700));
+
+      const count = 18 + Math.floor(Math.random() * 10);
+      for (let i = 0; i < count; i++) {
+        createFireworkParticle(x, y, Math.random() > 0.65);
+      }
+    }
+
+    function launchFullScreenFireworks() {
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+
+      const bursts = [
+        [width * 0.18, height * 0.24, 0],
+        [width * 0.82, height * 0.22, 180],
+        [width * 0.50, height * 0.16, 360],
+        [width * 0.28, height * 0.44, 620],
+        [width * 0.72, height * 0.42, 860],
+        [width * 0.50, height * 0.34, 1120],
+        [width * 0.14, height * 0.62, 1420],
+        [width * 0.86, height * 0.60, 1680],
+        [width * 0.50, height * 0.56, 1940]
+      ];
+
+      bursts.forEach(([x, y, delay]) => {
+        pushTimer(setTimeout(() => explodeFirework(x, y), delay));
+      });
+    }
+
+    function launchFireworksWave2() {
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+
+      const bursts = [
+        [width * 0.10, height * 0.20, 0],
+        [width * 0.90, height * 0.20, 160],
+        [width * 0.34, height * 0.12, 340],
+        [width * 0.66, height * 0.12, 520],
+        [width * 0.22, height * 0.38, 760],
+        [width * 0.78, height * 0.38, 930],
+        [width * 0.50, height * 0.68, 1180]
+      ];
+
+      bursts.forEach(([x, y, delay]) => {
+        pushTimer(setTimeout(() => explodeFirework(x, y), delay));
+      });
+    }
+
+    function resetState() {
+      body.classList.remove("walking", "transforming", "heart-beat", "show-name");
+      clearEffects();
+    }
+
+    function playSequence() {
+      resetState();
+
+      pushTimer(setTimeout(() => {
+        body.classList.add("walking");
+      }, 80));
+
+      pushTimer(setTimeout(() => {
+        body.classList.remove("walking");
+        body.classList.add("transforming");
+        burstSparkles();
+
+        for (let i = 0; i < 16; i++) {
+          pushTimer(setTimeout(createFloatingHeart, i * 120));
+        }
+      }, 1680));
+
+      pushTimer(setTimeout(() => {
+        body.classList.add("heart-beat");
+        launchFullScreenFireworks();
+      }, 2780));
+
+      pushTimer(setTimeout(() => {
+        body.classList.add("show-name");
+      }, 3380));
+
+      pushTimer(setTimeout(() => {
+        launchFireworksWave2();
+      }, 3700));
+    }
+
+    window.addEventListener("load", () => {
+      pushTimer(setTimeout(playSequence, 400));
+    });
+
+    window.addEventListener("pageshow", () => {
+      if (document.visibilityState === "visible") {
+        resetState();
+        pushTimer(setTimeout(playSequence, 280));
+      }
+    });
+  </script>
+</body>
+</html>
